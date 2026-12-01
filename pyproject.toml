@@ -1,0 +1,94 @@
+# ------------------------------------------------------------------------------
+# This file is part of Phobos, a Blender Add-On to edit robot models.
+# Copyright (C) 2020 University of Bremen & DFKI GmbH Robotics Innovation Center
+#
+# You should have received a copy of the 3-Clause BSD License in the LICENSE file.
+# If not, see <https://opensource.org/licenses/BSD-3-Clause>.
+# ------------------------------------------------------------------------------
+#
+# PEP 621 packaging metadata. Mirrors setup.py's metadata verbatim so that
+# `pip install .` and `uv sync` produce equivalent installations. setup.py
+# is kept in place for backward compatibility with the Makefile and the
+# existing install_requirements.py workflow.
+#
+# Build/test/contribution workflow via `uv`:
+#   uv lock                          # regenerate uv.lock
+#   uv sync                          # install runtime deps + dev group
+#   uv sync --all-extras             # also pull console_scripts extras
+#   uv run phobos --help             # run the CLI
+# ------------------------------------------------------------------------------
+
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "phobos"
+version = "2.1.0"
+description = "Phobos is a python tool for processing simulation models. It comes with a Blender addon to create, edit and annotate robot models in a WYSIWYG environment and a python package/CLI tool to do this automated."
+readme = "README.md"
+requires-python = ">=3.6"
+license = {text = "BSD-3-Clause"}
+authors = [
+  {name = "Kai von Szadkowski"},
+  {name = "Malte Langosz"},
+  {name = "Henning Wiedemann"},
+  {name = "Simon Reichel"},
+  {name = "Julius Martensen"},
+]
+maintainers = [
+  {name = "Henning Wiedemann", email = "henning.wiedemann@dfki.de"},
+]
+keywords = ["robotics", "Blender", "Python", "URDF", "SDF", "model", "MARS", "SMURF", "CLI"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.6",
+  "Programming Language :: Python :: 3.8",
+  "Programming Language :: Python :: 3.10",
+  "Operating System :: OS Independent",
+  "Topic :: Scientific/Engineering",
+]
+# Matches setup.py's install_requires (the requirements dict, in declaration order).
+dependencies = [
+  "pyyaml",
+  "networkx",
+  "numpy",
+  "scipy",
+  "trimesh",
+  "setuptools",   # for pkg_resources
+  "pycollada",
+  "pydot",
+]
+
+[project.optional-dependencies]
+# Matches setup.py's extras_require["console_scripts"].
+console_scripts = [
+  "pyyaml",
+  "pybullet",
+  "open3d",
+  "python-fcl",
+]
+
+[project.scripts]
+# Matches setup.py's entry_points["console_scripts"].
+phobos = "phobos.scripts.phobos:main"
+
+[project.urls]
+Homepage = "https://github.com/dfki-ric/phobos"
+Documentation = "https://dfki-ric.github.io/phobos"
+Repository = "https://github.com/dfki-ric/phobos"
+Issues = "https://github.com/dfki-ric/phobos/issues"
+
+[tool.setuptools]
+# `include_package_data = True` requires package data files to live inside a
+# Python package (a directory containing __init__.py). phobos/data/ has no
+# __init__.py, so the existing setup.py's `package_data = {'': [...]}` only
+# worked when paired with a MANIFEST.in - which the repo doesn't have. We
+# preserve that behaviour rather than change it; tracking the proper data
+# packaging as a follow-up.
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["phobos*"]
+namespaces = false
