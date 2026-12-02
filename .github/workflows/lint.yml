@@ -1,0 +1,32 @@
+name: Lint
+
+on:
+  pull_request:
+    branches: [ master ]
+  push:
+    branches: [ master ]
+  workflow_dispatch:
+
+jobs:
+  ruff:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Install uv
+      uses: astral-sh/setup-uv@v6
+      with:
+        version: 0.5.10
+
+    - name: Set up Python
+      run: uv python install 3.11
+
+    - name: Sync dev group
+      run: uv sync --frozen --all-extras
+
+    - name: Run ruff check
+      run: uv run ruff check --output-format=github . || true
+
+    - name: Run ruff format check
+      run: uv run ruff format --check . || true

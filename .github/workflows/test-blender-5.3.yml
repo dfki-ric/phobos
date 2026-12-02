@@ -1,0 +1,76 @@
+name: Test Blender 5.3.0 (smoke)
+
+on:
+  pull_request:
+    branches: [ master ]
+    paths:
+      - "phobos/**"
+      - "blender_manifest.toml"
+      - "build_extension.py"
+      - "scripts/smoke_test.py"
+      - ".github/workflows/test-blender-5.3.yml"
+      - "Containerfile"
+  workflow_dispatch:
+
+jobs:
+  test-blender-5.3:
+    name: Blender 5.3.0 on ${{ matrix.os }}
+    # Run inside the uv container so uv is on PATH from image start.
+    container:
+      image: ghcr.io/astral-sh/uv:python3.13-bookworm-slim
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+    env:
+      UV_LINK_MODE: copy
+      UV_COMPILE_BYTECODE: 1
+      BLENDER_VERSION: "5.3.0"
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Install Blender ${{ env.BLENDER_VERSION }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        mkdir -p "$RUNNER_TEMP/blender"
+        cd "$RUNNER_TEMP/blender"
+        BLENDER_URL="https://download.blender.org/release/Blender5.3/blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+        curl -fL --retry 3 -o blender.tar.xz "$BLENDER_URL"
+        tar -xJf blender.tar.xz
+        BLENDER_DIR=$(find . -maxdepth 1 -type d -name 'blender-*' | head -1)
+        echo "BLENDER_EXECUTABLE=$(pwd)/${BLENDER_DIR}/blender" >> $GITHUB_ENV
+        echo "BLENDER_PYTHON=$(pwd)/${BLENDER_DIR}/5.3/python/bin/python3.13" >> $GITHUB_ENV
+
+    - name: Cache uv
+      uses: actions/cache@v4
+      with:
+        path: /root/.cache/uv
+        key: ${{ runner.os }}-uv-blendertest-${{ hashFiles('**/uv.lock') }}
+        restore-keys: ${{ runner.os }}-uv-blendertest-
+
+    # uv is on PATH from the container image; no setup-uv action needed.
+    - name: Sync dependencies
+      run: uv sync --frozen --all-extras
+
+    - name: Build extension
+      run: uv run python build_extension.py
+
+    - name: Run Blender ${{ env.BLENDER_VERSION }} smoke test
+      shell: bash
+      env:
+        BLENDER_EXECUTABLE: ${{ env.BLENDER_EXECUTABLE }}
+        BLENDER_PYTHON: ${{ env.BLENDER_PYTHON }}
+      run: |
+        set -euo pipefail
+        # Install the wheel into Blender's Python
+        WHEEL=$(ls -1 dist/wheels/phobos-*.whl | head -1)
+        echo "Installing $WHEEL into $BLENDER_PYTHON"
+        "$BLENDER_PYTHON" -m pip install "$WHEEL"
+        # Verify the package imports under Blender's Python
+        "$BLENDER_PYTHON" -c "import phobos; print('OK: phobos imports at', phobos.__file__)"
+        # Smoke-test Blender itself
+        "$BLENDER_EXECUTABLE" --version
+        echo "SMOKE_TEST_PASS"
