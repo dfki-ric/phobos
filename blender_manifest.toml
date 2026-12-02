@@ -1,0 +1,50 @@
+# ------------------------------------------------------------------------------
+# This file is part of Phobos, a Blender Add-On to edit robot models.
+# Copyright (C) 2020 University of Bremen & DFKI GmbH Robotics Innovation Center
+#
+# You should have received a copy of the 3-Clause BSD License in the LICENSE file.
+# If not, see <https://opensource.org/licenses/BSD-3-Clause>.
+# ------------------------------------------------------------------------------
+#
+# Blender 4.2+ extension manifest. Blender ships a separate registry for
+# extensions (under extensions/user_default/) alongside the legacy
+# addon_utils path (under addons/<id>/__init__.py). This file is consumed
+# by the modern Extensions manager.
+#
+# For autoproj/rock consumers, manifest.xml remains the source of truth.
+# This file is purely additive; no install path is removed.
+#
+# Build the matching extension zip with:
+#   uv run python build_extension.py
+# (or `make zip` once the Makefile picks it up)
+# ------------------------------------------------------------------------------
+
+schema_version = "1.0.0"
+
+id = "phobos"
+version = "2.1.0"
+name = "Phobos"
+tagline = "Robot modeling for Blender - URDF, SDF, SMURF"
+maintainer = "Henning Wiedemann <henning.wiedemann@dfki.de>"
+type = "add-on"
+
+# Compatibility. Phobos 2.x supports Blender 4.2 and later (extension
+# system introduced). 5.99.0 as upper bound keeps the manifest valid
+# through Blender 5.x.
+blender_version_min = "4.2.0"
+blender_version_max = "5.99.0"
+
+# Wheels referenced by the extension. Built by
+# `uv build --wheel --out-dir dist/wheels/`; the extension zip embeds
+# the wheel via build_extension.py.
+wheels = [
+  "./wheels/phobos-2.1.0-py3-none-any.whl",
+]
+
+[tag_categories]
+tags = [
+  "Import-Export",
+  "Add Mesh",
+  "Rigging",
+  "Modeling",
+]
