@@ -1,0 +1,51 @@
+name: Build Phobos Extension
+
+on:
+  push:
+    branches: [ master ]
+    pull_request:
+      branches: [ master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Install uv
+      uses: astral-sh/setup-uv@v6
+      with:
+        version: 0.5.10
+
+    - name: Set up Python
+      run: uv python install 3.11
+
+    - name: Cache uv
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/uv
+        key: ${{ runner.os }}-uv-${{ hashFiles('**/uv.lock') }}
+        restore-keys: ${{ runner.os }}-uv-
+
+    - name: Sync dependencies
+      run: uv sync --frozen --all-extras
+
+    - name: Build extension
+      run: uv run python build_extension.py
+
+    - name: Verify build output
+      run: |
+        ls -lh dist/
+        if [ ! -f "dist/phobos.zip" ]; then
+          echo "Error: phobos.zip not found!"
+          exit 1
+        fi
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: phobos-extension
+        path: dist/phobos.zip
+        retention-days: 30

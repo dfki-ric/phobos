@@ -1,0 +1,50 @@
+name: Test Build (cross-platform)
+
+on:
+  pull_request:
+    branches: [ master ]
+  workflow_dispatch:
+
+jobs:
+  test-build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ['3.10', '3.11', '3.12']
+        exclude:
+          # bpy wheels are limited; 3.10/3.11 only on most platforms.
+          - { os: macos-latest, python-version: '3.10' }
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Install uv
+      uses: astral-sh/setup-uv@v6
+      with:
+        version: 0.5.10
+
+    - name: Set up Python ${{ matrix.python-version }}
+      run: uv python install ${{ matrix.python-version }}
+
+    - name: Cache uv
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/uv
+        key: ${{ runner.os }}-uv-py${{ matrix.python-version }}-${{ hashFiles('**/uv.lock') }}
+        restore-keys: ${{ runner.os }}-uv-py${{ matrix.python-version }}-
+
+    - name: Sync dependencies
+      run: uv sync --frozen --all-extras --python ${{ matrix.python-version }}
+
+    - name: Build wheel
+      run: uv build --wheel --out-dir dist/wheels/
+
+    - name: Upload wheel
+      uses: actions/upload-artifact@v4
+      with:
+        name: phobos-wheel-${{ matrix.os }}-${{ matrix.python-version }}
+        path: dist/wheels/*.whl
+        retention-days: 7
+        if-no-files-found: error
