@@ -272,7 +272,9 @@ def importBlenderModel(filepath, namespace='', prefix=False):
             bpy.ops.object.make_links_scene(scene='resources')
             bpy.ops.object.delete(use_global=False)
             sUtils.selectObjects(new_objects)
-        bpy.ops.view3d.view_selected(use_all_regions=False)
+        # Framing the view needs a 3D viewport; there is none in background mode.
+        if bpy.ops.view3d.view_selected.poll():
+            bpy.ops.view3d.view_selected(use_all_regions=False)
         # allow the use of both prefixes and namespaces, thus truly merging
         # models or keeping them separate for export
         if namespace != '':

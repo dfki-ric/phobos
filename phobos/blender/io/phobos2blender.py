@@ -626,7 +626,9 @@ def createRobot(robot: core.Robot):
     for obj in newobjects:
         bUtils.setObjectLayersActive(obj, extendlayers=True)
     bpy.ops.object.mode_set(mode='OBJECT')
-    bpy.ops.view3d.view_selected()
+    # Framing the view needs a 3D viewport; there is none in background mode.
+    if bpy.ops.view3d.view_selected.poll():
+        bpy.ops.view3d.view_selected()
 
     # update the scene
     bUtils.update()
