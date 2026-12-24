@@ -92,12 +92,13 @@ def check_requirements(optional=False, extra=False, force=False, upgrade_pip=Fal
     import importlib.util
     import importlib.machinery
     print("Checking requirements:")
-    # Ensure pip is installed
-    try:
-        subprocess.check_call([sys.executable, "-m", "ensurepip", "--user"])
-    except subprocess.CalledProcessError:
-        print("WARNING: We couldn't do ensurepip, we try to continue anyways")
-        pass
+    # Only an explicit install may touch pip: the import-time check (install=False)
+    # must not modify Blender's Python.
+    if install:
+        try:
+            subprocess.check_call([sys.executable, "-m", "ensurepip", "--user"])
+        except subprocess.CalledProcessError:
+            print("WARNING: We couldn't do ensurepip, we try to continue anyways")
     reqs = [requirements]
     if optional:
         reqs += [optional_requirements]
@@ -212,7 +213,8 @@ def register():
     except ImportError:
         def draw(self, context):
             self.layout.label(text=installation_finished_message)
-        bpy.context.window_manager.popup_menu(draw, title="Phobos: Please restart Blender")  # , icon=icon)
+        if not bpy.app.background:
+            bpy.context.window_manager.popup_menu(draw, title="Phobos: Please restart Blender")  # , icon=icon)
         raise ImportWarning(installation_finished_message)
 
 
