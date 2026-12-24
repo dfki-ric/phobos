@@ -409,7 +409,9 @@ def createPreview(objects, export_path, modelname, render_resolution=256, opengl
 
     # render the preview
     if opengl:  # use the viewport representation to create preview
-        bpy.ops.view3d.view_selected()
+        # Framing the view needs a 3D viewport; there is none in background mode.
+        if bpy.ops.view3d.view_selected.poll():
+            bpy.ops.view3d.view_selected()
         bpy.ops.render.opengl(view_context=True)
     else:  # use real rendering
         # create camera
@@ -419,7 +421,9 @@ def createPreview(objects, export_path, modelname, render_resolution=256, opengl
         bpy.data.scenes[0].camera = cam  # set camera as active camera
 
         sUtils.selectObjects(objects, True, 0)
-        bpy.ops.view3d.camera_to_view_selected()
+        # Framing the view needs a 3D viewport; there is none in background mode.
+        if bpy.ops.view3d.camera_to_view_selected.poll():
+            bpy.ops.view3d.camera_to_view_selected()
         # create light
         bpy.ops.object.light_add(type='SUN', radius=1)
         light = bpy.context.active_object
