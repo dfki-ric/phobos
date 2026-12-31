@@ -127,7 +127,7 @@ def improve_mesh(mesh):
     mesh.fix_normals()
     mesh.fill_holes()
     mesh.merge_vertices()
-    mesh.remove_duplicate_faces()
+    mesh.update_faces(mesh.unique_faces())
     mesh.remove_infinite_values()
     mesh.remove_unreferenced_vertices()
     v_ = len(mesh.vertices)
